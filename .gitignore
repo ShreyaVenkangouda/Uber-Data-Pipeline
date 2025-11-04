@@ -1,32 +1,89 @@
-# Ignore Python cache and environment
+# ===============================
+# 📦 GENERAL IGNORE RULES
+# ===============================
+
+# Python cache / bytecode
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.env
-airflow/.env
+*.py[cod]
+*$py.class
 
-# Ignore logs and temporary data
-logs/
-airflow/logs/
-minio_data/
-postgres_data/
-spark-warehouse/
-
-# Ignore virtual environments
+# Virtual environments
 venv/
 .env/
-.env.bak/
+.venv/
+env/
+env.bak/
 
-# Ignore system files
+# Environment configuration
+*.env
+airflow/.env
+
+# System files
 .DS_Store
 Thumbs.db
 
-# Ignore IDE settings
+# Logs and temporary data
+*.log
+logs/
+tmp/
+*.tmp
+*.bak
+
+# ===============================
+# 🐍 AIRFLOW SPECIFIC
+# ===============================
+airflow/logs/
+airflow/airflow.db
+airflow/airflow-webserver.pid
+airflow/airflow.cfg
+airflow/unittests.cfg
+airflow/.airflowignore
+airflow/dags/__pycache__/
+
+# SQLite databases created by Airflow
+*.db
+*.db-journal
+
+# ===============================
+# ⚡ SPARK SPECIFIC
+# ===============================
+spark-warehouse/
+derby.log
+metastore_db/
+airflow/spark/jars/
+airflow/spark/checkpoints/
+airflow/spark/tmp/
+
+# ===============================
+# 🐘 POSTGRES / MINIO / DOCKER
+# ===============================
+postgres_data/
+minio_data/
+docker-compose.override.yml
+*.pid
+*.sock
+
+# ===============================
+# 🧠 STREAMLIT / WEB APP
+# ===============================
+.streamlit/
+__pycache__/
+*.pyc
+
+# ===============================
+# 🧰 IDE & TOOLING
+# ===============================
 .vscode/
 .idea/
+*.iml
 
-# Ignore Airflow local data
-airflow/airflow-webserver.pid
-airflow/airflow.db
-airflow/spark/jars/*.jar
+# ===============================
+# 🧪 TESTS & REPORTS
+# ===============================
+.coverage
+htmlcov/
+.tox/
+.nox/
+pytest_cache/
+test-output/
+reports/
