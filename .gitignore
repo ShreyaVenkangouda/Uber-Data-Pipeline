@@ -1,0 +1,31 @@
+# Ignore Python cache and environment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+airflow/.env
+
+# Ignore logs and temporary data
+logs/
+airflow/logs/
+minio_data/
+postgres_data/
+spark-warehouse/
+
+# Ignore virtual environments
+venv/
+.env/
+.env.bak/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore IDE settings
+.vscode/
+.idea/
+
+# Ignore Airflow local data
+airflow/airflow-webserver.pid
+airflow/airflow.db

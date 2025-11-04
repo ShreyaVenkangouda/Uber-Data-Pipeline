@@ -1,0 +1,259 @@
+version: '3.8'
+
+services:
+  # ----------------- MINIO -----------------
+  minio:
+    image: minio/minio
+    container_name: minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - ./minio_data:/data
+    networks:
+      - airflow_net
+
+  # ----------------- AIRFLOW DATABASE -----------------
+  postgres:
+    image: postgres:13
+    container_name: airflow_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - airflow_net
+
+  # ----------------- REDIS (Airflow Queue Broker) -----------------
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - airflow_net
+
+  # ----------------- AIRFLOW WEBSERVER -----------------
+  airflow-webserver:
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+    image: uber-airflow-spark:latest
+    container_name: airflow-webserver
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+      - spark-master
+    environment:
+      AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: "YeDM_sw-62prZdy38q6IQu_VxANCWXyrxFGKiSKIPEE="
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
+      AIRFLOW__SMTP__SMTP_STARTTLS: True
+      AIRFLOW__SMTP__SMTP_SSL: False
+      AIRFLOW__SMTP__SMTP_PORT: 587
+      AIRFLOW__SMTP__SMTP_USER: shreyavpatil6666@gmail.com
+      AIRFLOW__SMTP__SMTP_PASSWORD: lqqtjaabxafzdhyu
+      AIRFLOW__SMTP__SMTP_MAIL_FROM: shreyavpatil6666@gmail.com
+    ports:
+      - "8080:8080"
+    command: >
+      bash -c "
+      airflow db reset -y &&
+      airflow db migrate &&
+      airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin &&
+      airflow webserver
+      "
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/plugins:/opt/airflow/plugins
+      - ./airflow/spark:/opt/airflow/spark
+      - ./airflow/kafka:/opt/airflow/kafka
+      - ./airflow/data:/opt/airflow/data
+      - ./airflow/snowflake:/opt/airflow/snowflake
+    networks:
+      - airflow_net
+
+  # ----------------- AIRFLOW SCHEDULER -----------------
+  airflow-scheduler:
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+    image: uber-airflow-spark:latest
+    container_name: airflow-scheduler
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: "YeDM_sw-62prZdy38q6IQu_VxANCWXyrxFGKiSKIPEE="
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
+      AIRFLOW__SMTP__SMTP_STARTTLS: True
+      AIRFLOW__SMTP__SMTP_SSL: False
+      AIRFLOW__SMTP__SMTP_PORT: 587
+      AIRFLOW__SMTP__SMTP_USER: shreyavpatil6666@gmail.com
+      AIRFLOW__SMTP__SMTP_PASSWORD: lqqtjaabxafzdhyu
+      AIRFLOW__SMTP__SMTP_MAIL_FROM: shreyavpatil6666@gmail.com
+
+    command: bash -c "airflow scheduler"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/plugins:/opt/airflow/plugins
+      - ./airflow/spark:/opt/airflow/spark
+      - ./airflow/kafka:/opt/airflow/kafka
+      - ./airflow/data:/opt/airflow/data
+      - ./airflow/snowflake:/opt/airflow/snowflake
+    networks:
+      - airflow_net
+
+  # ----------------- AIRFLOW WORKER -----------------
+  airflow-worker:
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+    image: uber-airflow-spark:latest
+    container_name: airflow-worker
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: "YeDM_sw-62prZdy38q6IQu_VxANCWXyrxFGKiSKIPEE="
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
+      AIRFLOW__SMTP__SMTP_STARTTLS: True
+      AIRFLOW__SMTP__SMTP_SSL: False
+      AIRFLOW__SMTP__SMTP_PORT: 587
+      AIRFLOW__SMTP__SMTP_USER: shreyavpatil6666@gmail.com
+      AIRFLOW__SMTP__SMTP_PASSWORD: lqqtjaabxafzdhyu
+      AIRFLOW__SMTP__SMTP_MAIL_FROM: shreyavpatil6666@gmail.com
+
+    command: bash -c "airflow celery worker"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/plugins:/opt/airflow/plugins
+      - ./airflow/spark:/opt/airflow/spark
+      - ./airflow/kafka:/opt/airflow/kafka
+      - ./airflow/data:/opt/airflow/data
+      - ./airflow/snowflake:/opt/airflow/snowflake
+    networks:
+      - airflow_net
+
+  # ----------------- SPARK MASTER -----------------
+  spark-master:
+    image: docker.io/apache/spark:3.5.0
+    container_name: spark-master
+    environment:
+      - SPARK_MODE=master
+    ports:
+      - "7077:7077"
+      - "8081:8081"
+    networks:
+      - airflow_net
+
+  # ----------------- SPARK WORKER -----------------
+  spark-worker:
+    image: docker.io/apache/spark:3.5.0
+    container_name: spark-worker
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+    depends_on:
+      - spark-master
+    ports:
+      - "8082:8082"
+    networks:
+      - airflow_net
+
+  # ----------------- ZOOKEEPER -----------------
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    restart: always
+    networks:
+      - airflow_net
+
+  # ----------------- KAFKA -----------------
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    restart: always
+    networks:
+      - airflow_net
+
+  # ----------------- STREAMLIT DASHBOARD -----------------
+  streamlit:
+    build:
+      context: ./streamlit
+    container_name: streamlit_dashboard
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./streamlit:/app
+      - ./data:/app/data
+    depends_on:
+      - postgres
+    networks:
+      - airflow_net
+
+# ----------------- VOLUMES -----------------
+volumes:
+  postgres_data:
+  minio_data:
+
+# ----------------- NETWORK -----------------
+networks:
+  airflow_net:
+    driver: bridge

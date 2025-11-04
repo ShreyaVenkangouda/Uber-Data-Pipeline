@@ -1,0 +1,12 @@
+kafka-python
+boto3
+pandas
+python-dotenv
+snowflake-connector-python[pandas]
+pyspark
+streamlit
+apache-airflow==2.7.1
+pytest
+prometheus_client
+pyarrow
+plotly

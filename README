@@ -1,0 +1,121 @@
+🚖 Automated Data Orchestration for Uber Trip Insights Using Airflow
+
+📘 Overview
+This project automates the end-to-end ETL (Extract, Transform, Load) workflow for Uber trip data using a combination of Apache Airflow, Apache Kafka, Apache Spark, MinIO, and Snowflake.
+It enables real-time data ingestion, processing, and analysis, while providing a Streamlit dashboard for visualization and insights.
+By integrating these modern data engineering tools, the system ensures data reliability, automation, and scalability, essential for analytics-driven decision-making in ride-sharing systems.
+
+🧠 Project Objective
+To automate the data pipeline from data ingestion to visualization.
+To efficiently process large-scale Uber trip datasets.
+To provide clean, transformed data for advanced analytics and reporting.
+To ensure fault-tolerant, monitored, and maintainable data workflows.
+
+⚙️ System Architecture
+The project follows a modular data pipeline architecture:
+Kafka – Streams Uber trip data in real time.
+MinIO – Acts as an S3-compatible storage system for raw and processed data.
+Apache Spark – Performs data transformation and cleaning.
+Snowflake – Serves as the data warehouse for analytics-ready data.
+Airflow – Orchestrates and schedules the entire pipeline.
+Streamlit – Displays trip insights through an interactive dashboard.
+
+🧩 Tech Stack
+Component	                                Technology Used
+Workflow Orchestration	                    Apache Airflow
+Message Queue	                            Apache Kafka
+Distributed Processing	                    Apache Spark
+Object Storage	                            MinIO
+Data Warehouse	                            Snowflake
+Visualization	                            Streamlit
+Backend Language	                        Python
+Containerization	                        Docker & Docker Compose
+
+📁 Project Structure
+uber-data-pipeline/
+│
+├── airflow/
+│   ├── dags/                     # Airflow DAGs
+│   ├── kafka/                    # Producer & Consumer scripts
+│   ├── spark/                    # Spark transformation scripts
+│   ├── snowflake/                # Snowflake loading script
+│   ├── logs/                     # Airflow logs
+│   └── Dockerfile                # Airflow image build file
+│
+├── streamlit/
+│   ├── app.py                    # Streamlit dashboard app
+│   ├── requirements.txt
+│
+├── docker-compose.yml            # Multi-container setup
+├── .env                          # Environment variables
+├── README.md                     # Project documentation
+└── data/                         # Local data storage (optional)
+
+
+🚀 How It Works
+Kafka Producer reads Uber trip data (CSV or JSON) and publishes it to a Kafka topic (uber_trips).
+Kafka Consumer ingests this data and stores it into MinIO.
+Spark Job fetches data from MinIO, cleans and transforms it (e.g., removes nulls, adds time features).
+Snowflake Loader uploads the processed data into a Snowflake table for analytics.
+Streamlit Dashboard visualizes trends like total trips, average fare, distance, and city-level statistics.
+Airflow DAG orchestrates the entire pipeline, runs daily, and sends email alerts on success/failure.
+
+🧰 Setup Instructions
+1️⃣ Prerequisites
+Docker & Docker Compose installed
+Snowflake account
+Gmail account for Airflow email alerts
+
+2️⃣ Clone the Repository
+git clone https://github.com/yourusername/uber-data-pipeline.git
+cd uber-data-pipeline
+
+3️⃣ Create Environment File
+Create a .env file in the root directory:
+
+KAFKA_BROKER=kafka:9092
+KAFKA_TOPIC=uber_trips
+
+MINIO_ENDPOINT=http://minio:9000
+MINIO_ACCESS_KEY=minioadmin
+MINIO_SECRET_KEY=minioadmin
+MINIO_BUCKET=uber-bucket
+
+SNOWFLAKE_USER=your_username
+SNOWFLAKE_PASSWORD=your_password
+SNOWFLAKE_ACCOUNT=your_account
+SNOWFLAKE_WAREHOUSE=COMPUTE_WH
+SNOWFLAKE_DATABASE=UBER_DB
+SNOWFLAKE_SCHEMA=PUBLIC
+SNOWFLAKE_TABLE=UBER_TRIPS
+
+AIRFLOW__SMTP__SMTP_HOST=smtp.gmail.com
+AIRFLOW__SMTP__SMTP_PORT=587
+AIRFLOW__SMTP__SMTP_STARTTLS=True
+AIRFLOW__SMTP__SMTP_SSL=False
+AIRFLOW__SMTP__SMTP_USER=youremail@gmail.com
+AIRFLOW__SMTP__SMTP_PASSWORD=your_app_password
+AIRFLOW__SMTP__SMTP_MAIL_FROM=airflow-alerts@gmail.com
+
+4️⃣ Start the Containers
+docker-compose up -d
+Access Airflow Web UI: http://localhost:8080
+
+Access Streamlit Dashboard: http://localhost:8501
+
+Access MinIO Console: http://localhost:9001
+
+5️⃣ Trigger the Airflow DAG
+
+In the Airflow UI:
+Enable and trigger the uber_pipeline_dag DAG.
+Monitor logs and task statuses.
+Receive email alerts for success or failure.
+
+📊 Visualization Dashboard (Streamlit)
+The Streamlit dashboard displays:
+Total trips processed per day
+Average fare amount by city
+Trip distance distribution
+Surge fee analysis
+Payment method trends
