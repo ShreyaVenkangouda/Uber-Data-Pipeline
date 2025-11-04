@@ -29,3 +29,4 @@ Thumbs.db
 # Ignore Airflow local data
 airflow/airflow-webserver.pid
 airflow/airflow.db
+airflow/spark/jars/*.jar
