@@ -1,89 +1,28 @@
-# ===============================
-# 📦 GENERAL IGNORE RULES
-# ===============================
-
-# Python cache / bytecode
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
-venv/
-.env/
-.venv/
-env/
-env.bak/
-
-# Environment configuration
-*.env
-airflow/.env
-
-# System files
-.DS_Store
-Thumbs.db
-
-# Logs and temporary data
-*.log
-logs/
-tmp/
-*.tmp
-*.bak
-
-# ===============================
-# 🐍 AIRFLOW SPECIFIC
-# ===============================
-airflow/logs/
-airflow/airflow.db
-airflow/airflow-webserver.pid
-airflow/airflow.cfg
-airflow/unittests.cfg
-airflow/.airflowignore
-airflow/dags/__pycache__/
-
-# SQLite databases created by Airflow
-*.db
-*.db-journal
-
-# ===============================
-# ⚡ SPARK SPECIFIC
-# ===============================
-spark-warehouse/
-derby.log
-metastore_db/
-airflow/spark/jars/
-airflow/spark/checkpoints/
-airflow/spark/tmp/
-
-# ===============================
-# 🐘 POSTGRES / MINIO / DOCKER
-# ===============================
-postgres_data/
-minio_data/
-docker-compose.override.yml
-*.pid
-*.sock
-
-# ===============================
-# 🧠 STREAMLIT / WEB APP
-# ===============================
-.streamlit/
+# Python
 __pycache__/
 *.pyc
+venv/
+.env/
 
-# ===============================
-# 🧰 IDE & TOOLING
-# ===============================
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/*.pid
+
+# Spark
+*.jar
+spark-warehouse/
+metastore_db/
+
+# Data
+data/
+datasets/
+*.csv
+*.parquet
+*.json
+*.zip
+
+# System
+.DS_Store
+Thumbs.db
 .vscode/
-.idea/
-*.iml
-
-# ===============================
-# 🧪 TESTS & REPORTS
-# ===============================
-.coverage
-htmlcov/
-.tox/
-.nox/
-pytest_cache/
-test-output/
-reports/
